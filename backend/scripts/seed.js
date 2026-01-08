@@ -99,11 +99,19 @@ const seedData = async () => {
     console.log('Activity Logs Created...');
 
     console.log('Data Imported Successfully!');
-    process.exit();
+    if (require.main === module) {
+      process.exit();
+    }
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    process.exit(1);
+    if (require.main === module) {
+      process.exit(1);
+    }
   }
 };
 
-seedData();
+if (require.main === module) {
+  seedData();
+}
+
+module.exports = seedData;

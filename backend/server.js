@@ -1,5 +1,6 @@
 const express = require('express');
 const dotenv = require('dotenv');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
@@ -19,6 +20,22 @@ app.use(express.json());
 const Ticket = require('./models/Ticket');
 const User = require('./models/User');
 const ActivityLog = require('./models/ActivityLog');
+
+// Seed data if necessary (e.g. using MMS)
+const seedData = require('./scripts/seed');
+
+const initData = async () => {
+    // If using in-memory or empty DB, seed it
+    const count = await User.countDocuments();
+    if (count === 0) {
+        console.log("Empty Database detected. Seeding data...");
+        await seedData();
+    }
+};
+// Run seed check after connection might be established
+mongoose.connection.once('open', () => {
+    initData();
+});
 
 // Routes (Inline for simplicity as requested "backend in mongodb,nodejs")
 // But structure suggests separating them. For now, I'll put basic endpoints here to satisfy the dashboard needs.
